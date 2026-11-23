@@ -4,6 +4,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates curl gnupg git build-essential iptables jq vim \
       graphviz sqlite3 chromium \
       procps file ripgrep python3-pip python3-venv poppler-utils openssh-client sudo tzdata \
+      texlive-latex-base texlive-latex-recommended texlive-fonts-recommended \
+      texlive-latex-extra latexmk \
     && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
          -o /usr/share/keyrings/githubcli-archive-keyring.gpg \
     && chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg \
@@ -12,6 +14,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
     && apt-get install -y --no-install-recommends gh nodejs \
     && rm -rf /var/lib/apt/lists/*
+
+# uv (and uvx) for Python projects/tools, copied from Astral's official image.
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
 
 # Local time in the container (logs, commit timestamps, `date`) is Amsterdam time.
 ENV TZ=Europe/Amsterdam

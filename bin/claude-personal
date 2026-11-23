@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Runs Claude Code against the personal subscription instead of the default one, using the
+# personal `claude setup-token` token mounted at $CLAUDE_PERSONAL_OAUTH_TOKEN_PATH.
+set -euo pipefail
+
+token_path="${CLAUDE_PERSONAL_OAUTH_TOKEN_PATH:-/secrets/claude-oauth-token-personal}"
+if [ ! -r "$token_path" ]; then
+  echo "claude-personal: token file not found: $token_path" >&2
+  echo "  Put it in docker/secrets/claude-oauth-token-personal on the host." >&2
+  exit 1
+fi
+
+unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_BASE_URL
+export CLAUDE_CODE_OAUTH_TOKEN="$(tr -d '[:space:]' < "$token_path")"
+
+exec claude "$@"

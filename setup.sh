@@ -28,3 +28,9 @@ if [ ! -f docker/secrets/claude-oauth-token ]; then
   echo "  'claude' will fall back to an interactive OAuth login instead of the" >&2
   echo "  subscription token." >&2
 fi
+
+if [ ! -f docker/secrets/claude-oauth-token-personal ]; then
+  echo "setup.sh: docker/secrets/claude-oauth-token-personal is missing." >&2
+  echo "  bin/claude-personal needs it (a 'claude setup-token' token for the personal" >&2
+  echo "  account). Docker would otherwise create an empty directory in its place." >&2
+fi
