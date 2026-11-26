@@ -6,14 +6,29 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       procps file ripgrep python3-pip python3-venv poppler-utils openssh-client sudo tzdata \
       texlive-latex-base texlive-latex-recommended texlive-fonts-recommended \
       texlive-latex-extra latexmk \
+      qemu-user-static linux-perf zstd pigz firefox-esr gcc-aarch64-linux-gnu libc6-dev-arm64-cross \
+      binutils-multiarch gdb-multiarch hyperfine binaryen clang lld wabt erofs-utils \
     && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
          -o /usr/share/keyrings/githubcli-archive-keyring.gpg \
     && chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg \
     && echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
          > /etc/apt/sources.list.d/github-cli.list \
-    && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
     && apt-get install -y --no-install-recommends gh nodejs \
     && rm -rf /var/lib/apt/lists/*
+
+# Zig 0.16 (not packaged by Debian), e.g. for building unkernel from source.
+ARG ZIG_VERSION=0.16.0
+RUN case "$(dpkg --print-architecture)" in \
+      amd64) arch=x86_64 sha=70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00 ;; \
+      arm64) arch=aarch64 sha=ea4b09bfb22ec6f6c6ceac57ab63efb6b46e17ab08d21f69f3a48b38e1534f17 ;; \
+      *) echo "no zig for $(dpkg --print-architecture)" >&2; exit 1 ;; \
+    esac \
+ && curl -fsSL -o /tmp/zig.tar.xz "https://ziglang.org/download/$ZIG_VERSION/zig-$arch-linux-$ZIG_VERSION.tar.xz" \
+ && echo "$sha  /tmp/zig.tar.xz" | sha256sum -c - \
+ && mkdir -p /opt/zig && tar -xJf /tmp/zig.tar.xz -C /opt/zig --strip-components=1 \
+ && ln -s /opt/zig/zig /usr/local/bin/zig \
+ && rm /tmp/zig.tar.xz
 
 # uv (and uvx) for Python projects/tools, copied from Astral's official image.
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/

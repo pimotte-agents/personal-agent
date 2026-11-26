@@ -26,6 +26,10 @@ Applies to every project in this container. Project-specific instructions (the r
 - Available: `git`, `gh`, `jq`, `curl`, `rg`, `sqlite3`, `graphviz`, `ps`/`top`, `file`,
   `pdftotext`, `python3` with `pip`/`venv`, `node`/`npm`, `elan`/`lake`/`lean`, `ssh`,
   build-essential.
+- Also: `zstd`, `pigz`, `hyperfine`, `perf`, `qemu-aarch64-static` (run aarch64 binaries), an aarch64
+  cross toolchain (`aarch64-linux-gnu-gcc`), `binutils-multiarch`, `gdb-multiarch`, `clang`/`lld`,
+  `zig`, `binaryen` (`wasm-opt`), `wabt`, `mkfs.erofs`, `firefox-esr` and `chromium` (for headless
+  browser tests). Node is version 24.
 - `pip install <pkg>` works (it installs into `~/.local`) but doesn't survive a container restart.
   For a project that needs Python packages, use a `.venv` inside the project.
 - No root access and no `apt`. If you need a tool that isn't installed, ask the user rather than
