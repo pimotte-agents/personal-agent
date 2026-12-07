@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs as root. Restricts the container's access to the host machine to a single port, then
+# Runs as root. Restricts the container's access to the host machine to a few ports (HOST_ALLOWED_PORTS), then
 # drops privileges before running anything from the (untrusted) /workspace bind mount.
 set -euo pipefail
 
@@ -8,7 +8,9 @@ set -euo pipefail
 # untouched, this only scopes what the container can reach *on the host*.
 HOST_IP="$(getent hosts host.docker.internal | awk '{print $1}' | head -n1 || true)"
 if [ -n "$HOST_IP" ]; then
-  iptables -A OUTPUT -d "$HOST_IP" -p tcp --dport "${HOST_ALLOWED_PORT:-8080}" -j ACCEPT
+  for p in ${HOST_ALLOWED_PORTS:-${HOST_ALLOWED_PORT:-8080}}; do
+    iptables -A OUTPUT -d "$HOST_IP" -p tcp --dport "$p" -j ACCEPT
+  done
   iptables -A OUTPUT -d "$HOST_IP" -j DROP
 fi
 

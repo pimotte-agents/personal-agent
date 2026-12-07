@@ -8,6 +8,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       texlive-latex-extra latexmk \
       qemu-user-static linux-perf zstd pigz firefox-esr gcc-aarch64-linux-gnu libc6-dev-arm64-cross \
       binutils-multiarch gdb-multiarch hyperfine binaryen clang lld wabt erofs-utils \
+      ffmpeg sox \
+      pkg-config libcairo2-dev libpango1.0-dev python3-dev \
+      dvisvgm texlive-science cm-super \
+      fonts-noto-core fonts-inter \
     && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
          -o /usr/share/keyrings/githubcli-archive-keyring.gpg \
     && chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg \
@@ -16,7 +20,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
     && apt-get install -y --no-install-recommends gh nodejs \
     && rm -rf /var/lib/apt/lists/*
-
+RUN pip3 install --no-cache-dir --break-system-packages \
+        manim networkx numpy scipy pydub faster-whisper
 # Zig 0.16 (not packaged by Debian), e.g. for building unkernel from source.
 ARG ZIG_VERSION=0.16.0
 RUN case "$(dpkg --print-architecture)" in \
